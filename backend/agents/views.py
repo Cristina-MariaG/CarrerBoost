@@ -6,7 +6,12 @@ from rest_framework.response import Response
 from .models import Session, GenerationHistory
 from .serializers import LinkedInRequestSerializer, CvRequestSerializer, GenerationHistorySerializer
 from .services.linkedin_agent import generate as linkedin_agent_generate
-from .services.cv_agent import generate as cv_agent_generate, analyze as cv_agent_analyze, extract_text_from_pdf
+from .services.cv_agent import (
+    generate as cv_agent_generate,
+    analyze as cv_agent_analyze,
+    orchestrate as cv_agent_orchestrate,
+    extract_text_from_pdf,
+)
 from .services.claude_client import ClaudeError
 
 
@@ -88,14 +93,22 @@ def cv_generate(request):
         return Response({'error': str(e)}, status=400)
 
     mode = data.get('mode', 'adapt')
-    agent_fn = cv_agent_analyze if mode == 'analyze' else cv_agent_generate
+    if mode == 'orchestrate':
+        agent_fn = cv_agent_orchestrate
+    elif mode == 'analyze':
+        agent_fn = cv_agent_analyze
+    else:
+        agent_fn = cv_agent_generate
 
     def event_stream():
         output_chunks = []
         try:
-            for chunk in agent_fn(data['job_offer'], cv_text, cover_letter_text):
-                output_chunks.append(chunk)
-                yield f"data: {json.dumps({'text': chunk})}\n\n"
+            for item in agent_fn(data['job_offer'], cv_text, cover_letter_text):
+                if isinstance(item, dict) and item.get("__phase__") == "linkedin":
+                    yield "data: [CV_DONE]\n\n"
+                else:
+                    output_chunks.append(item)
+                    yield f"data: {json.dumps({'text': item})}\n\n"
 
             full_output = "".join(output_chunks)
             try:

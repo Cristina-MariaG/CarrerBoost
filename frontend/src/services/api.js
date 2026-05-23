@@ -16,7 +16,7 @@ function getSessionId() {
   return id
 }
 
-export async function streamCv({ job_offer, cv, cover_letter, mode = 'adapt', onChunk, onDone, onError }) {
+export async function streamCv({ job_offer, cv, cover_letter, mode = 'adapt', onChunk, onDone, onError, onPhaseChange }) {
   const formData = new FormData()
   formData.append('job_offer', job_offer)
   formData.append('session_id', getSessionId())
@@ -48,6 +48,7 @@ export async function streamCv({ job_offer, cv, cover_letter, mode = 'adapt', on
       if (!line.startsWith('data: ')) continue
       const payload = line.slice(6)
       if (payload === '[DONE]') { finished = true; onDone(); return }
+      if (payload === '[CV_DONE]') { onPhaseChange?.(); continue }
       try {
         const { text, error } = JSON.parse(payload)
         if (error) { finished = true; onError(error); return }

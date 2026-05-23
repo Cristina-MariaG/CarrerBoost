@@ -24,7 +24,7 @@ class CvRequestSerializer(serializers.Serializer):
     session_id = serializers.UUIDField()
     cv = serializers.FileField()
     cover_letter = serializers.FileField(required=False)
-    mode = serializers.ChoiceField(choices=["adapt", "analyze"], default="adapt")
+    mode = serializers.ChoiceField(choices=["adapt", "analyze", "orchestrate"], default="adapt")
 
     def _validate_pdf(self, value, label):
         if value.size > 5 * 1024 * 1024:
