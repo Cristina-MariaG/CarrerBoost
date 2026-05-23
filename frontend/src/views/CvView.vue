@@ -5,16 +5,16 @@
     <p class="subtitle">Colle l'offre d'emploi, dépose tes documents — <strong>ton agent IA fait le reste.</strong></p>
 
     <div class="mode-toggle">
-      <button :class="['mode-btn', { active: mode === 'adapt' }]" @click="mode = 'adapt'" :disabled="streaming">
+      <button :class="['mode-btn', { active: mode === 'adapt' }]" @click="mode = 'adapt'" :disabled="isLoading">
         Adapter
       </button>
-      <button :class="['mode-btn', { active: mode === 'analyze' }]" @click="mode = 'analyze'" :disabled="streaming">
+      <button :class="['mode-btn', { active: mode === 'analyze' }]" @click="mode = 'analyze'" :disabled="isLoading">
         Analyser
       </button>
     </div>
 
     <label v-if="mode === 'adapt'" class="orchestrate-toggle">
-      <input type="checkbox" v-model="withLinkedin" :disabled="streaming" />
+      <input type="checkbox" v-model="withLinkedin" :disabled="isLoading" />
       <span>Générer aussi un post LinkedIn <em class="tag-orches">orchestration IA</em></span>
     </label>
 
@@ -32,16 +32,17 @@
       <div class="drop-grid">
         <div>
           <label>CV <span class="tag-required">REQUIS</span></label>
-          <FileUpload v-model="cvFile" label="Ton CV (PDF)" icon="📄" :disabled="streaming" />
+          <FileUpload v-model="cvFile" label="Ton CV (PDF)" icon="📄" :disabled="isLoading" />
         </div>
         <div>
           <label>Lettre <span class="tag-optional">OPTIONNEL</span></label>
-          <FileUpload v-model="coverLetterFile" label="Ta lettre de motivation (PDF)" icon="✉️" :disabled="streaming" />
+          <FileUpload v-model="coverLetterFile" label="Ta lettre de motivation (PDF)" icon="✉️" :disabled="isLoading" />
         </div>
       </div>
 
-      <button class="cta-btn" type="submit" :disabled="streaming || !canSubmit">
+      <button class="cta-btn" type="submit" :disabled="isLoading || !canSubmit">
         <template v-if="streaming">{{ mode === 'analyze' ? 'Analyse en cours…' : 'Adaptation en cours…' }}</template>
+        <template v-else-if="linkedinStreaming">Génération du post LinkedIn…</template>
         <template v-else>{{ mode === 'analyze' ? 'Analyser mes documents →' : 'Adapter mes documents →' }}</template>
       </button>
     </form>
@@ -80,6 +81,7 @@ const linkedinResult = ref('')
 const linkedinStreaming = ref(false)
 
 const canSubmit = computed(() => jobOffer.value.trim().length >= 20 && cvFile.value !== null)
+const isLoading = computed(() => streaming.value || linkedinStreaming.value)
 
 const effectiveMode = computed(() => {
   if (mode.value === 'adapt' && withLinkedin.value) return 'orchestrate'
