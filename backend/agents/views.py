@@ -6,7 +6,12 @@ from rest_framework.response import Response
 from .models import Session, GenerationHistory
 from .serializers import LinkedInRequestSerializer, CvRequestSerializer, GenerationHistorySerializer
 from .services.linkedin_agent import generate as linkedin_agent_generate
-from .services.cv_agent import generate as cv_agent_generate, analyze as cv_agent_analyze, orchestrate as cv_agent_orchestrate, extract_text_from_pdf
+from .services.cv_agent import (
+    generate as cv_agent_generate,
+    analyze as cv_agent_analyze,
+    orchestrate as cv_agent_orchestrate,
+    extract_text_from_pdf,
+)
 from .services.claude_client import ClaudeError
 
 

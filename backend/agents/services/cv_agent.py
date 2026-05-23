@@ -84,8 +84,10 @@ Tu retournes uniquement l'analyse structurée, sans commentaire introductif.
 RÈGLES D'INTÉGRITÉ — à respecter absolument :
 - Tu bases ton analyse uniquement sur ce qui est réellement écrit dans le CV source.
 - Tu ne supposes pas de compétences implicites ou sous-entendues : si ce n'est pas écrit, ce n'est pas là.
-- Tu ne formules pas de lacunes inventées : les points à améliorer doivent correspondre à des exigences réelles de l'offre manquantes dans le CV.
-- Tu n'utilises pas de jargon vague non défini ("soft skills", "profil atypique", "savoir-être") sans ancrage concret dans le CV."""
+- Tu ne formules pas de lacunes inventées : les points à améliorer doivent correspondre
+  à des exigences réelles de l'offre manquantes dans le CV.
+- Tu n'utilises pas de jargon vague non défini ("soft skills", "profil atypique", "savoir-être")
+  sans ancrage concret dans le CV."""
 
 
 def analyze(job_offer: str, cv_text: str, cover_letter_text: str = ""):
