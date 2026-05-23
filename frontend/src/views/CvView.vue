@@ -13,6 +13,11 @@
       </button>
     </div>
 
+    <label v-if="mode === 'adapt'" class="orchestrate-toggle">
+      <input type="checkbox" v-model="withLinkedin" :disabled="streaming" />
+      <span>Générer aussi un post LinkedIn <em class="tag-orches">orchestration IA</em></span>
+    </label>
+
     <form @submit.prevent="submit">
       <div class="field">
         <label>Offre d'emploi</label>
@@ -45,6 +50,13 @@
 
     <AnalysisCard v-if="mode === 'analyze'" :content="result" :streaming="streaming" />
     <ResultCard v-else :content="result" :streaming="streaming" />
+
+    <div v-if="linkedinResult || linkedinStreaming" class="linkedin-section">
+      <div class="linkedin-section-header">
+        <span class="linkedin-badge">Post LinkedIn généré par orchestration IA</span>
+      </div>
+      <PostResult :content="linkedinResult" :streaming="linkedinStreaming" />
+    </div>
   </div>
 </template>
 
@@ -54,6 +66,7 @@ import { streamCv } from '../services/api'
 import FileUpload from '../components/FileUpload.vue'
 import ResultCard from '../components/ResultCard.vue'
 import AnalysisCard from '../components/AnalysisCard.vue'
+import PostResult from '../components/PostResult.vue'
 
 const jobOffer = ref('')
 const cvFile = ref(null)
@@ -62,25 +75,49 @@ const result = ref('')
 const streaming = ref(false)
 const error = ref('')
 const mode = ref('adapt')
+const withLinkedin = ref(false)
+const linkedinResult = ref('')
+const linkedinStreaming = ref(false)
 
 const canSubmit = computed(() => jobOffer.value.trim().length >= 20 && cvFile.value !== null)
+
+const effectiveMode = computed(() => {
+  if (mode.value === 'adapt' && withLinkedin.value) return 'orchestrate'
+  return mode.value
+})
 
 async function submit() {
   if (!canSubmit.value) return
   error.value = ''
   result.value = ''
+  linkedinResult.value = ''
+  linkedinStreaming.value = false
   streaming.value = true
+
+  let linkedinPhase = false
 
   await streamCv({
     job_offer: jobOffer.value,
     cv: cvFile.value,
     cover_letter: coverLetterFile.value,
-    mode: mode.value,
-    onChunk: (text) => { result.value += text },
-    onDone: () => { streaming.value = false },
+    mode: effectiveMode.value,
+    onChunk: (text) => {
+      if (linkedinPhase) linkedinResult.value += text
+      else result.value += text
+    },
+    onPhaseChange: () => {
+      linkedinPhase = true
+      streaming.value = false
+      linkedinStreaming.value = true
+    },
+    onDone: () => {
+      streaming.value = false
+      linkedinStreaming.value = false
+    },
     onError: (err) => {
       error.value = typeof err === 'string' ? err : (err?.job_offer?.[0] || err?.cv?.[0] || 'Une erreur est survenue.')
       streaming.value = false
+      linkedinStreaming.value = false
     },
   })
 }
@@ -237,6 +274,57 @@ textarea:focus {
   margin-top: 1rem;
   color: #F87171;
   font-size: 0.9rem;
+}
+
+.orchestrate-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  user-select: none;
+}
+.orchestrate-toggle input[type="checkbox"] {
+  accent-color: var(--violet);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+.orchestrate-toggle:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+
+.tag-orches {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--violet);
+  background: rgba(124,58,237,0.12);
+  border: 1px solid rgba(124,58,237,0.3);
+  border-radius: 6px;
+  padding: 2px 7px;
+  margin-left: 4px;
+}
+
+.linkedin-section {
+  margin-top: 12px;
+}
+.linkedin-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.linkedin-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--violet);
+  opacity: 0.8;
 }
 
 @media (max-width: 620px) {
