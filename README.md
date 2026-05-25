@@ -8,11 +8,13 @@
 
 ## Agents
 
-**Agent CV & Lettre de motivation** — Uploade ton CV en PDF et colle une offre d'emploi. L'agent adapte ton CV et ta lettre au poste visé, ou analyse ton profil et te donne un score d'adéquation /10 avec des recommandations concrètes.
+**Agent CV & Lettre de motivation** — Uploade ton CV en PDF et colle une offre d'emploi. L'agent adapte ton CV et ta lettre au poste visé, ou analyse ton profil et te donne un score d'adéquation /10 avec des recommandations concrètes. Les PDFs sont traités en mémoire, jamais écrits sur disque (RGPD).
 
 **Agent LinkedIn** — Décris une expérience ou un projet. L'agent génère un post LinkedIn optimisé selon le ton choisi : professionnel, storytelling ou technique.
 
-Les deux agents streamaient les réponses token par token via SSE — pas d'attente bloquante.
+**Orchestration multi-agents** — En mode "Adapter + post LinkedIn", l'agent CV orchestre l'agent LinkedIn comme sous-agent via le **tool use Anthropic** : Claude adapte le CV, puis décide lui-même de la description et du ton du post LinkedIn et délègue la génération à l'agent LinkedIn. Vrai pattern d'orchestration multi-agents sans logique codée en dur.
+
+Les agents streament les réponses token par token via SSE — pas d'attente bloquante.
 
 ![Agent LinkedIn — génération de post en temps réel](docs/Agent_linkedin.png)
 
@@ -86,9 +88,9 @@ backend/
 ├── config/              # Django settings, urls, wsgi
 └── agents/
     ├── services/
-    │   ├── claude_client.py   # Wrapper SDK Anthropic — streaming SSE, prompt caching
-    │   ├── cv_agent.py        # Agent CV & LM — adaptation + analyse
-    │   └── linkedin_agent.py  # Agent LinkedIn — 3 tons
+    │   ├── claude_client.py   # Wrapper SDK Anthropic — streaming SSE, prompt caching, tool use
+    │   ├── cv_agent.py        # Agent CV & LM — adaptation + analyse + orchestration
+    │   └── linkedin_agent.py  # Agent LinkedIn — 3 tons (aussi appelé comme sous-agent)
     ├── models.py              # Session (UUID anonyme), GenerationHistory
     ├── serializers.py         # Validation des inputs (PDF magic bytes, choix de ton…)
     ├── views.py               # Endpoints DRF + StreamingHttpResponse
@@ -111,6 +113,12 @@ Vue (fetch) → POST /api/agents/cv/      (multipart : offre + PDF)
   → DRF view → agent service → claude_client (streaming Claude)
   → StreamingHttpResponse SSE → Vue affiche token par token
   → GenerationHistory sauvegardé en base
+
+Orchestration (mode orchestrate) :
+  cv_agent.orchestrate()
+    → stream_with_tools() : Claude stream le CV adapté + émet tool_use
+    → backend exécute l'outil : linkedin_agent.generate(description, tone)
+    → SSE phase 1 : CV adapté  →  [CV_DONE]  →  SSE phase 2 : post LinkedIn
 ```
 
 ---

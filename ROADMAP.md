@@ -111,7 +111,7 @@ feat/cv-analysis            ✅ terminé
 
 ---
 
-## Milestone 8 — Analyse & Recommandations CV
+## Milestone 8 — Analyse & Recommandations CV ✅ terminé
 > Done quand : toggle Adapter/Analyser sur la page CV — mode analyse retourne points forts + recommandations concrètes.
 
 | # | Tâche | Branche |
@@ -122,3 +122,41 @@ feat/cv-analysis            ✅ terminé
 | 52 | Frontend : toggle Adapter / Analyser sur `CvView.vue` | `feat/cv-analysis` |
 | 53 | Frontend : `AnalysisCard.vue` — affichage points forts et recommandations | `feat/cv-analysis` |
 | 54 | Frontend : `api.js` — passer le paramètre `mode` dans `streamCv()` | `feat/cv-analysis` |
+
+---
+
+## Milestone 9 — Orchestration multi-agents ✅ terminé
+> Done quand : l'agent CV peut appeler l'agent LinkedIn comme sous-agent via tool use Anthropic — vrai pattern d'orchestration multi-agents.
+
+| # | Tâche | Branche |
+|---|-------|---------|
+| 55 | Backend : `stream_with_tools()` dans `claude_client.py` — streaming avec tool use | `feat/cv-linkedin-post` |
+| 56 | Backend : `LINKEDIN_TOOL` — définition de l'outil avec input schema JSON | `feat/cv-linkedin-post` |
+| 57 | Backend : `cv_agent.orchestrate()` — Claude adapte le CV puis appelle le sous-agent LinkedIn (décision autonome du ton et de la description) | `feat/cv-linkedin-post` |
+| 58 | Backend : mode `orchestrate` dans le serializer et `views.py` + marqueur SSE `[CV_DONE]` | `feat/cv-linkedin-post` |
+| 59 | Backend : règles d'intégrité renforcées sur les 3 system prompts (aucune compétence inventée) | `feat/cv-linkedin-post` |
+| 60 | Frontend : checkbox "Générer aussi un post LinkedIn" + `isLoading` computed (bloque les deux phases) | `feat/cv-linkedin-post` |
+| 61 | Frontend : gestion du flux SSE en deux phases (CV → `[CV_DONE]` → post LinkedIn) | `feat/cv-linkedin-post` |
+
+---
+
+## Milestone 10 — CI & Qualité ✅ terminé
+> Done quand : chaque PR déclenche automatiquement une review IA + les tests + le lint.
+
+| # | Tâche | Branche |
+|---|-------|---------|
+| 62 | GitHub Actions : review automatique Claude sur chaque PR (`claude-review.yml`) | `feat/cv-linkedin-post` |
+| 63 | Script `claude_review.py` — diff → Anthropic API → résumé global + commentaires inline GitHub | `feat/cv-linkedin-post` |
+| 64 | Hook pre-commit local — analyse le diff avant chaque commit (tests, gestion d'erreur, doc) | `chore/repo-polish` |
+| 65 | Règles de protection de branche `develop` + `main` (conversation resolution, approvals) | GitHub Settings |
+
+---
+
+## Milestone 11 — Production Ready
+> Done quand : `docker compose -f docker-compose.prod.yml up` démarre l'app en mode production.
+
+| # | Tâche | Branche |
+|---|-------|---------|
+| 66 | `docker-compose.prod.yml` — Gunicorn + Nginx + variables prod | `chore/docker-prod` |
+| 67 | Configuration Nginx — reverse proxy, static files, gzip | `chore/docker-prod` |
+| 68 | Variables d'environnement prod + secrets management | `chore/docker-prod` |
