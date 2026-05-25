@@ -13,6 +13,8 @@ feat/cv-agent-ui            ✅ terminé
 feat/frontend-design        ✅ terminé
 feat/dashboard              ✅ terminé
 feat/cv-analysis            ✅ terminé
+feat/cv-linkedin-post       ✅ terminé  (Milestone 9 — Orchestration + Milestone 10 — CI)
+chore/docker-prod           ⏳ à faire  (Milestone 11 — Production Ready)
 ```
 
 ---
